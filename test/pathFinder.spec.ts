@@ -36,6 +36,39 @@ describe(`PathFinder`, () => {
     });
   });
 
+  describe(`Sparse arrays`, () => {
+    it(`should map root holes like explicit undefined values`, () => {
+      const sparse = new Array(4);
+      sparse[1] = 'one';
+      sparse[2] = undefined;
+      const endpoints = new PathFinder().map(sparse);
+
+      expect(
+        endpoints.map(({ path, source, meta }) => [path, source, meta.type]),
+      ).to.deep.equal([
+        ['[0]', undefined, 'undefined'],
+        ['[1]', 'one', 'string'],
+        ['[2]', undefined, 'undefined'],
+        ['[3]', undefined, 'undefined'],
+      ]);
+      expect(0 in sparse).to.be.false;
+    });
+
+    it(`should keep nested indices and find matches after holes`, () => {
+      const items = new Array(3);
+      items[0] = { id: 1 };
+      items[2] = { id: 2 };
+      const finder = new PathFinder({ endpoint: 'id' });
+
+      expect(finder.map({ items }).map(({ path }) => path)).to.include('items[1]');
+      expect(finder.find({ items }).map(({ path }) => path)).to.deep.equal([
+        'items[0].id',
+        'items[2].id',
+      ]);
+      expect(finder.find(items).map(({ path }) => path)).to.deep.equal(['[0].id', '[2].id']);
+    });
+  });
+
   describe(`Paths`, () => {
     it(`should return an array`, () => {
       const pathFinder = new PathFinder({ endpoint: 'id', alwaysCollect: false });

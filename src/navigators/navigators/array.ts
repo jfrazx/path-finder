@@ -3,8 +3,10 @@ import { Navigable } from '../base';
 
 export class ArrayNavigator<T> extends Navigable<Array<T>> {
   navigate(currentPath: string): KeyPath<T[]>[] {
-    return this.source.map((value: T, key: number) =>
-      this.generateKeyPath(currentPath, key, value),
+    // Array.map skips holes, but the queue needs a KeyPath for every index.
+    const source = this.source;
+    return Array.from({ length: source.length }, (_, key) =>
+      this.generateKeyPath(currentPath, key, source[key]),
     );
   }
 
